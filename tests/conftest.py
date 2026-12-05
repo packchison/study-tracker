@@ -44,7 +44,7 @@ def db_session(client):
 
 @pytest.fixture
 def user(db_session):
-    user=User(username="test",email="test@example.com")
+    user=User(username="test",email="test@example.com",hashed_password="dummy")
     db_session.add(user)
     db_session.commit()
     db_session.refresh(user)
@@ -52,7 +52,7 @@ def user(db_session):
 
 @pytest.fixture
 def other_user(db_session):
-    other=User(username="other",email="other@example.com")
+    other=User(username="other",email="other@example.com",hashed_password="dummy")
     db_session.add(other)
     db_session.commit()
     db_session.refresh(other)

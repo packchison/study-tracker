@@ -42,3 +42,7 @@ def test_cannot_create_record_for_others_question(client, record, other_auth_hea
         headers=other_auth_headers,
     )
     assert response.status_code == 404
+
+def test_other_user_cannot_access_question(client, auth_headers, other_auth_headers):
+    res = client.post("/api/v1/questions/", json={"title": "q1", "subject": "math"}, headers=auth_headers)
+    url = f"/api/v1/questions/{res.json()['id']}"

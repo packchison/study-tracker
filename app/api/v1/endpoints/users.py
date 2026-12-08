@@ -3,7 +3,7 @@ from fastapi import APIRouter,Depends,HTTPException
 from app.core.security import hash_password
 from app.models.user import User
 from sqlalchemy.orm import Session
-from app.api.deps import get_db
+from app.api.deps import get_db,get_current_user
 router=APIRouter(
     prefix="/users",
     tags=["users"]
@@ -21,3 +21,7 @@ def post_user(data:UserCreate,db:Session=Depends(get_db)):
     db.commit()
     db.refresh(new_user)
     return new_user
+
+@router.get("/me",response_model=UserResponse)
+def read_me(current_user:User=Depends(get_current_user)):
+    return current_user

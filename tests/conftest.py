@@ -69,3 +69,10 @@ def record(client,user):
         )
     assert response.status_code == 201
     return response.json()
+
+@pytest.fixture
+def auth_headers(client):
+    client.post("/api/v1/users/", json={"username": "rayo", "email": "rayo@example.com", "password": "password123"})
+    response = client.post("/api/v1/auth/login", data={"username": "rayo@example.com", "password": "password123"})
+    token=response.json()["access_token"]
+    return {"Authorization":f"Bearer {token}"}

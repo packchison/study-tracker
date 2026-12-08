@@ -1,22 +1,20 @@
-from app.models.user import User
+def test_stats_without_token(client):
+    response=client.get("/api/v1/learning_records/stats/")
+    assert response.status_code==401
 
-def test_stats_user_not_found(client):
-    response=client.get("/api/v1/learning_records/stats/", params={"user_id": 9999})
-    assert response.status_code==404
-
-def test_stats_values(client,user):
-    response=client.post("/api/v1/questions/", json={"title": "q1", "subject": "math", "user_id": user.id})
+def test_stats_values(client,auth_headers):
+    response=client.post("/api/v1/questions/", json={"title": "q1", "subject": "math"},headers=auth_headers)
     assert response.status_code==201
     question_id= response.json()["id"]
 
-    response=client.post("/api/v1/learning_records/", json={"question_id": question_id, "result": True, "duration": 10})
+    response=client.post("/api/v1/learning_records/", json={"question_id": question_id, "result": True, "duration": 10},headers=auth_headers)
     assert response.status_code==201
-    response=client.post("/api/v1/learning_records/", json={"question_id": question_id, "result": True, "duration": 20})
+    response=client.post("/api/v1/learning_records/", json={"question_id": question_id, "result": True, "duration": 20},headers=auth_headers)
     assert response.status_code==201
-    response=client.post("/api/v1/learning_records/", json={"question_id": question_id, "result": False, "duration": 35})
+    response=client.post("/api/v1/learning_records/", json={"question_id": question_id, "result": False, "duration": 35},headers=auth_headers)
     assert response.status_code==201
 
-    response=client.get("/api/v1/learning_records/stats/", params={"user_id": user.id})
+    response=client.get("/api/v1/learning_records/stats/", headers=auth_headers)
     assert response.status_code==200
     assert response.json()=={ "total_records": 3,
         "correct_count": 2,
@@ -26,8 +24,8 @@ def test_stats_values(client,user):
         "average_duration": 21.67,
     }
 
-def test_stats_no_records(client,user):
-    response=client.get("/api/v1/learning_records/stats/",params={"user_id":user.id})   
+def test_stats_no_records(client,auth_headers):
+    response=client.get("/api/v1/learning_records/stats/",headers=auth_headers)   
     assert response.status_code == 200
     assert response.json() == {
         "total_records": 0,

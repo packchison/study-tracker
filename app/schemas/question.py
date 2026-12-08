@@ -8,7 +8,6 @@ class QuestionResponse(BaseModel):
 class QuestionCreate(BaseModel):
     title:str
     subject:str
-    user_id:int
 
 class QuestionUpdate(BaseModel):
     title: Optional[str] = None

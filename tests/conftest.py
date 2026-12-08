@@ -42,30 +42,16 @@ def db_session(client):
     yield session
     session.close()
 
-@pytest.fixture
-def user(db_session):
-    user=User(username="test",email="test@example.com",hashed_password="dummy")
-    db_session.add(user)
-    db_session.commit()
-    db_session.refresh(user)
-    return user
 
 @pytest.fixture
-def other_user(db_session):
-    other=User(username="other",email="other@example.com",hashed_password="dummy")
-    db_session.add(other)
-    db_session.commit()
-    db_session.refresh(other)
-    return other
-
-@pytest.fixture
-def record(client,user):
-    response=client.post("/api/v1/questions/",json={"title":"q1", "subject": "math", "user_id": user.id})
+def record(client,auth_headers):
+    response=client.post("/api/v1/questions/",json={"title":"q1", "subject": "math"},headers=auth_headers)
     assert response.status_code == 201
     question_id=response.json()["id"]
     
     response=client.post("/api/v1/learning_records/",
-            json={"question_id": question_id, "result": True, "duration": 10}
+            json={"question_id": question_id, "result": True, "duration": 10},
+            headers=auth_headers
         )
     assert response.status_code == 201
     return response.json()
@@ -76,3 +62,11 @@ def auth_headers(client):
     response = client.post("/api/v1/auth/login", data={"username": "rayo@example.com", "password": "password123"})
     token=response.json()["access_token"]
     return {"Authorization":f"Bearer {token}"}
+
+@pytest.fixture
+def other_auth_headers(client,auth_headers):
+    client.post("/api/v1/users/", json={"username": "other", "email": "other@example.com", "password": "password123"})
+    response = client.post("/api/v1/auth/login", data={"username": "other@example.com", "password": "password123"})
+    token=response.json()["access_token"]
+    return {"Authorization":f"Bearer {token}"}
+    

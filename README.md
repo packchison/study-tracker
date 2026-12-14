@@ -1,4 +1,5 @@
 # study-tracker
+![CI](https://github.com/packchison/study-tracker/actions/workflows/ci.yml/badge.svg)
 
 A REST API for recording study questions and tracking learning progress.
 Users can log whether they answered correctly and how long it took, and get accuracy statistics.
